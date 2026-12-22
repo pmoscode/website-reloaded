@@ -89,7 +89,19 @@ jobs:
     environment:
       name: production
       url: https://pmoscode.dev
+    # Ziel auf dem Webserver: GitHub-Variablen (Settings → Secrets and variables → Actions → Variables).
+    # Geheim ist nur der Schlüssel (Secret SSH_DEPLOY_KEY).
+    env:
+      REMOTE_HOST: ${{ vars.REMOTE_HOST }}  # nicht pmoscode.dev: davor sitzt Cloudflare, das kein SSH durchlässt
+      REMOTE_USER: ${{ vars.REMOTE_USER }}
+      REMOTE_PATH: ${{ vars.REMOTE_PATH }}  # absoluter Pfad; --delete räumt dort alles weg, was nicht zum Build gehört
     steps:
+      # Ein leerer Pfad wäre das Home-Verzeichnis – das würde --delete leeren
+      - name: Check target
+        run: |
+          [[ -n "$REMOTE_HOST" && -n "$REMOTE_USER" ]] || { echo "::error::GitHub-Variable REMOTE_HOST oder REMOTE_USER fehlt"; exit 1; }
+          [[ "$REMOTE_PATH" =~ ^/[^/]+/[^/]+ ]] || { echo "::error::GitHub-Variable REMOTE_PATH muss ein absoluter Pfad mit mindestens zwei Ebenen sein"; exit 1; }
+
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:
@@ -99,7 +111,6 @@ jobs:
       - name: Prepare SSH
         env:
           SSH_DEPLOY_KEY: ${{ secrets.SSH_DEPLOY_KEY }}
-          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_DEPLOY_KEY" > ~/.ssh/deploy_key
@@ -107,12 +118,11 @@ jobs:
           ssh-keyscan -H "$REMOTE_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
 
+      # Nur echte Änderungen: --checksum vergleicht den Inhalt, denn nach jedem Build sind alle
+      # Zeitstempel neu. Deshalb auch kein -a/-t: Unveränderte Dateien behalten auf dem Server
+      # ihr Datum, und Browser müssen sie nicht neu laden.
       - name: Rsync to remote
-        env:
-          REMOTE_HOST: ${{ secrets.REMOTE_HOST }}
-          REMOTE_USER: ${{ secrets.REMOTE_USER }}
-          REMOTE_PATH: ${{ secrets.REMOTE_PATH }}
         run: |
-          rsync -avz --delete --human-readable --itemize-changes \
+          rsync -rlpz --checksum --delete --human-readable --itemize-changes --stats \
             -e "ssh -i ~/.ssh/deploy_key" \
             ./public/ "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_PATH}"

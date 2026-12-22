@@ -39,7 +39,9 @@ static/              Unverarbeitete Dateien (Favicons, Videos)
 ## Deployment
 
 - Push auf `main` → Staging auf GitHub Pages
-- Tag `vX.Y.Z` → Produktion per rsync (Secrets: `SSH_DEPLOY_KEY`, `REMOTE_USER`, `REMOTE_HOST`, `REMOTE_PATH`)
+- Tag `vX.Y.Z` → Produktion per rsync über SSH. GitHub-Variablen: `REMOTE_HOST`, `REMOTE_USER`, `REMOTE_PATH`; geheim ist nur der private Schlüssel im Secret `SSH_DEPLOY_KEY`
+  - Übertragen wird nur, was sich **inhaltlich** geändert hat (`--checksum`); alles andere behält auf dem Server sein Datum. Was nicht mehr im Build ist, wird gelöscht (`--delete`).
+  - CSS, JS und verarbeitete Bilder tragen einen Hash im Dateinamen. Eine Änderung am CSS oder JS ändert deshalb auch jede HTML-Seite, die es einbindet.
 
 ## Inhalte
 
