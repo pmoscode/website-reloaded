@@ -14,13 +14,21 @@
 .page-simple .a-head { text-align: left; max-width: var(--measure); }
 
 /* ── Spalten: Text + Inhaltsverzeichnis ──────────── */
-.a-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr); gap: 32px; margin-top: clamp(28px, 5vw, 48px); }
+.a-body { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: clamp(28px, 5vw, 48px); }
 .a-hero + .a-body { margin-top: 0; }
-.a-body > .prose { grid-column: 2; }
-/* Mit Inhaltsverzeichnis rückt der Text etwas nach links, damit die Kapitel nicht ständig umbrechen */
-@media (min-width: 1101px) { .a-body:has(> .toc) { grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) 250px; } }
+/* Breite Fenster: bündig mit den Kanten des Artikelkopfs (1080px); einfache Seiten (About) bündig mit
+   den Seitenüberschriften. Mit Inhaltsverzeichnis zwei Spalten, sonst Text über die volle Breite. */
+@media (min-width: 1101px) {
+  .a-body, .a-foot { max-width: 1080px; margin-inline: auto; }
+  .page-simple :is(.a-head, .a-body) { max-width: none; }
+  .a-body:has(> .toc) { grid-template-columns: minmax(0, 1fr) 270px; gap: 56px; }
+  /* Einzelbilder und Videos höchstens 700px breit (viele Originale haben nur 480px), Reihen in natürlicher Größe */
+  .a-body:not(:has(> .toc)) .prose { --img-w: var(--measure); }
+  .a-body:not(:has(> .toc)) .prose figure { max-width: var(--measure); margin-inline: auto; }
+  .a-body:not(:has(> .toc)) .prose p:has(> img + img) > img { flex: 0 1 auto; }
+}
 .toc {
-  grid-column: 3; align-self: start; position: sticky; top: calc(var(--header-h) + 16px);
+  align-self: start; position: sticky; top: calc(var(--header-h) + 16px);
   max-height: calc(100vh - var(--header-h) - 40px); display: flex; flex-direction: column;
   padding: 16px 18px 0; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-1); font-size: .92rem;
 }
@@ -48,8 +56,8 @@
 .toc a[aria-current]::before { content: ""; position: absolute; left: -18px; top: 6px; bottom: 6px; width: 3px; background: var(--orange); }
 .toc-inline { display: none; }
 @media (max-width: 1100px) {
-  .a-body { grid-template-columns: minmax(0, 1fr); }
-  .a-body > .prose { grid-column: 1; max-width: var(--measure); width: 100%; margin-inline: auto; }
+  .a-body > .prose { max-width: var(--measure); width: 100%; margin-inline: auto; }
+  .a-foot { max-width: var(--measure); }
   .toc { display: none; }
   .toc-inline { display: block; margin: 0 0 1.8rem; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-1); font-size: .95rem; }
   .toc-inline summary { padding: 12px 16px; cursor: pointer; font-weight: 600; }
@@ -85,13 +93,17 @@
 .prose hr { border: 0; height: 1px; background: var(--line); margin: 2.5rem 0; }
 .prose code { font: .86em var(--mono); background: var(--surface); border: 1px solid var(--line); padding: .1em .35em; border-radius: 6px; }
 
-/* Bilder: einzelne als Figur, mehrere in einem Absatz als Galerie */
+/* Bilder: einzelne als Figur, mehrere in einem Absatz als Galerie. Höchstmaße: --img-w für die Breite,
+   --img-h für die Höhe; --ar (Breite/Höhe, aus render-image.html) macht hohe Bilder schmaler statt verzerrt. */
+.prose { --img-w: 100%; --img-h: clamp(360px, 80vh, 640px); }
+.prose :is(figure, p) > img, .prose figure > a > img { max-width: min(100%, var(--img-w), var(--img-h) * var(--ar, 9)); }
 .prose figure { margin: 2rem 0; }
-.prose figure img { width: 100%; border-radius: var(--r-md); box-shadow: var(--sh-2); }
+.prose figure img { width: 100%; margin-inline: auto; border-radius: var(--r-md); box-shadow: var(--sh-2); }
 .prose figcaption { margin-top: .7rem; font-size: .9rem; line-height: 1.45; color: var(--mute); text-align: center; }
 .prose p > img { display: inline-block; vertical-align: top; border-radius: var(--r-md); box-shadow: var(--sh-1); }
-.prose p:has(> img + img) { display: flex; flex-wrap: wrap; gap: 12px; }
-.prose p:has(> img + img) > img { flex: 1 1 200px; min-width: 0; max-height: 420px; object-fit: cover; }
+/* Reihen: Breite nach Seitenverhältnis verteilt, dadurch gleich hoch und ohne Beschnitt */
+.prose p:has(> img + img) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
+.prose p:has(> img + img) > img { flex: var(--ar, 1) 1 max(150px, 150px * var(--ar, 1)); min-width: 0; max-width: min(100%, 420px * var(--ar, 9)); }
 .prose p:has(> img:only-child) > img { display: block; margin-inline: auto; }
 
 /* Tabellen */
@@ -100,7 +112,7 @@
 .prose th, .prose td { padding: .7rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
 .prose th { font-weight: 650; background: var(--surface-2); }
 .prose tr:last-child td { border-bottom: 0; }
-.prose td img { max-width: 110px; border-radius: 8px; box-shadow: none; }
+.prose td :is(img, figure > a > img) { max-width: 110px; border-radius: 8px; box-shadow: none; }
 .prose td figure { margin: 0; }
 .prose td figcaption { display: none; }
 
@@ -136,7 +148,7 @@
 .series a:hover { color: var(--orange-ink); }
 .series li[aria-current] { color: var(--ink); font-weight: 650; }
 
-.a-foot { max-width: var(--measure); margin: 3rem auto 0; padding-top: 1.6rem; border-top: 1px solid var(--line); display: grid; gap: 1.2rem; }
+.a-foot { margin: 3rem auto 0; padding-top: 1.6rem; border-top: 1px solid var(--line); display: grid; gap: 1.2rem; }
 .a-foot .license { color: var(--mute); font-size: .9rem; display: flex; gap: .5rem; align-items: center; }
 .neighbors { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .neighbors a { display: block; padding: 14px 16px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sh-1); text-decoration: none; }

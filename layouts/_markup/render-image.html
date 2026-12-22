@@ -33,7 +33,7 @@
       {{- end -}}
     {{- end -}}
     {{- $sizes := cond .IsBlock "(max-width: 760px) 100vw, 700px" "(max-width: 760px) 50vw, 350px" -}}
-    {{- $img = printf `<img src="%s" srcset="%s" sizes="%s" width="%d" height="%d" alt="%s" %s decoding="async">` $src.RelPermalink (delimit $set ", ") $sizes $big.Width $big.Height $altAttr $load -}}
+    {{- $img = printf `<img src="%s" srcset="%s" sizes="%s" width="%d" height="%d" style="--ar:%.3f" alt="%s" %s decoding="async">` $src.RelPermalink (delimit $set ", ") $sizes $big.Width $big.Height (div (float $big.Width) $big.Height) $altAttr $load -}}
     {{- if ne $res.MediaType.SubType "gif" -}}
       {{- $zw := cond (gt $res.Width 2400) 2400 $res.Width -}}
       {{- $zoom = $res.Resize (printf "%dx webp" $zw) -}}
