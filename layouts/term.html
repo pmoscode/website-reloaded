@@ -1,14 +1,16 @@
 {{ define "main" }}
 {{- $isCat := eq .Data.Plural "categories" }}
 <div class="wrap">
-  <header class="page-head">
+  {{- if $isCat }}<div class="sample-board j-{{ partial "cat-icon.html" . }}"><div class="jp-up"></div><i class="jp-line" aria-hidden="true"></i>{{ end }}
+  <header class="page-head{{ if $isCat }} jp-lo{{ end }}">
     <div class="kicker">
-      {{- if $isCat }}<span class="badge">{{ partial "icon.html" (partial "cat-icon.html" .) }}</span>{{ end }}
+
       <a class="chip tag" href="{{ (site.GetPage .Data.Plural).RelPermalink }}">{{ .Data.Plural | title }}</a>
     </div>
     <h1>{{ .Title }}</h1>
     <p>{{ len .Pages }} {{ cond (eq (len .Pages) 1) "article" "articles" }}{{ if eq .Data.Plural "series" }} in this series{{ end }}.</p>
   </header>
+  {{- if $isCat }}</div>{{ end }}
   {{- $pag := partial "paginator.html" . }}
   <div class="grid">
     {{- range $i, $p := $pag.Pages }}{{ partial "card.html" (dict "page" $p "eager" (lt $i 3) "h" 2) }}{{ end }}

@@ -6,8 +6,8 @@
 {{- $icon := "folder" -}}
 {{- with $cats }}{{ $icon = partial "cat-icon.html" (index . 0) }}{{ end -}}
 {{- $series := partial "series.html" $p -}}
-<a class="card{{ if $featured }} featured{{ end }}" href="{{ $p.RelPermalink }}">
-  <div class="media">
+<a class="card j-{{ $icon }}{{ if $featured }} featured{{ end }}" href="{{ $p.RelPermalink }}">
+  <div class="media jp-up">
     {{- with partial "post-image.html" $p }}
       {{- if $featured }}
         {{- partial "img.html" (dict "res" . "w" 960 "h" 600 "sizes" "(max-width: 900px) 100vw, 700px" "eager" true) }}
@@ -18,10 +18,9 @@
       <div class="ph">{{ partial "icon.html" $icon }}</div>
     {{- end }}
     {{- with $series }}{{ if gt .total 1 }}<span class="part">Part {{ .index }} of {{ .total }}</span>{{ end }}{{ end }}
-    {{- if not $featured }}<span class="badge">{{ partial "icon.html" $icon }}</span>{{ end }}
   </div>
-  <div class="body">
-    {{- if $featured }}<span class="badge">{{ partial "icon.html" $icon }}</span>{{ end }}
+  <i class="jp-line" aria-hidden="true"></i>
+  <div class="body jp-lo">
     <h{{ $h }}>{{ $p.Title }}</h{{ $h }}>
     {{- with $p.Description }}<p>{{ . }}</p>{{ end }}
     <div class="meta">

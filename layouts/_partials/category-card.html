@@ -1,0 +1,43 @@
+{{- /*
+  Kategorie als Karte: Bild, Verbindung, Name und Artikel darunter.
+  dict: term (Eintrag aus .Data.Terms.ByCount), lead (bool, doppelt breit), eager (bool)
+*/ -}}
+{{- $term := .term.Page -}}
+{{- $posts := .term.Pages.ByDate.Reverse -}}
+{{- $lead := .lead | default false -}}
+{{- $icon := partial "cat-icon.html" $term -}}
+{{- /* Titelbild: neuester Artikel, der vor allem hierher gehört – sonst zeigen zwei Kategorien dasselbe Bild */ -}}
+{{- $cover := "" -}}
+{{- range $posts -}}
+  {{- if and (not $cover) (eq (index (.GetTerms "categories") 0).RelPermalink $term.RelPermalink) -}}
+    {{- with partial "post-image.html" . }}{{ $cover = . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $cover }}{{ range $posts }}{{ if not $cover }}{{ with partial "post-image.html" . }}{{ $cover = . }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- $max := cond $lead 6 4 -}}
+{{- $more := gt (len $posts) $max -}}
+<article class="card craft j-{{ $icon }}{{ if $lead }} lead{{ end }}">
+  <a class="media jp-up" href="{{ $term.RelPermalink }}" tabindex="-1" aria-hidden="true">
+    {{- with $cover }}
+      {{- if $lead }}{{ partial "img.html" (dict "res" . "w" 760 "h" 320 "sizes" "(max-width: 700px) 100vw, 760px" "eager" $.eager) }}
+      {{- else }}{{ partial "img.html" (dict "res" . "w" 480 "h" 300 "sizes" "(max-width: 700px) 100vw, 400px" "eager" $.eager) }}{{ end }}
+    {{- else }}<span class="ph">{{ partial "icon.html" $icon }}</span>{{ end }}
+  </a>
+  <i class="jp-line" aria-hidden="true"></i>
+  <div class="body jp-lo">
+    <div class="craft-head">
+      <span class="badge">{{ partial "icon.html" $icon }}</span>
+      <h2><a href="{{ $term.RelPermalink }}">{{ $term.LinkTitle }}</a></h2>
+      <span class="n">{{ len $posts }} {{ cond (eq (len $posts) 1) "article" "articles" }}</span>
+    </div>
+    <ul>
+      {{- range first (cond $more (sub $max 1) $max) $posts }}
+      <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a> <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Year }}</time></li>
+      {{- end }}
+      {{- if $more }}
+      <li><a class="all" href="{{ $term.RelPermalink }}">All {{ len $posts }} articles</a></li>
+      {{- end }}
+    </ul>
+  </div>
+</article>
+{{- /**/ -}}

@@ -8,11 +8,19 @@
 {{- $series := partial "series.html" . }}
 
 <article class="article wrap" data-pagefind-body>
-  <header class="a-head">
+  {{- $joint := "folder" }}{{ with $cats }}{{ $joint = partial "cat-icon.html" (index . 0) }}{{ end }}
+  {{- if $isPost }}<div class="a-piece j-{{ $joint }}{{ if not $showHero }} loose{{ end }}">{{ end }}
+  {{- if $showHero }}
+  <figure class="a-hero jp-up" data-pagefind-ignore>
+    {{ partial "img.html" (dict "res" $img "w" 1060 "h" 596 "sizes" "(max-width: 1100px) 100vw, 1060px" "priority" true "alt" "") }}
+  </figure>
+  {{- end }}
+  {{- if $isPost }}<i class="jp-line" aria-hidden="true"></i>{{ end }}
+  <header class="a-head{{ if $isPost }} jp-lo{{ end }}">
     {{- if $isPost }}
     <div class="a-cats" data-pagefind-ignore>
       {{- range $cats }}
-      <a class="a-cat" href="{{ .RelPermalink }}"><span class="badge">{{ partial "icon.html" (partial "cat-icon.html" .) }}</span>{{ .LinkTitle }}</a>
+      <a class="a-cat" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
       {{- end }}
     </div>
     {{- end }}
@@ -30,12 +38,7 @@
     {{- range $cats }}<span hidden data-pagefind-filter="category">{{ .LinkTitle }}</span>{{ end }}
     {{- with $img }}{{ if not (in (slice "gif" "svg+xml") .MediaType.SubType) }}<span hidden data-pagefind-meta="image:{{ (.Fill "160x120 webp smart").RelPermalink }}"></span>{{ else }}<span hidden data-pagefind-meta="image:{{ .RelPermalink }}"></span>{{ end }}{{ end }}
   </header>
-
-  {{- if $showHero }}
-  <figure class="a-hero" data-pagefind-ignore>
-    {{ partial "img.html" (dict "res" $img "w" 1060 "h" 596 "sizes" "(max-width: 1100px) 100vw, 1060px" "priority" true "alt" "") }}
-  </figure>
-  {{- end }}
+  {{- if $isPost }}</div>{{ end }}
 
   <div class="a-body">
     <div class="prose">

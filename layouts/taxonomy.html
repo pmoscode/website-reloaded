@@ -5,12 +5,9 @@
     <p>{{ len .Data.Terms }} {{ .Data.Plural }} across all articles.</p>
   </header>
   {{- if eq .Data.Plural "categories" }}
-  <div class="tiles">
-    {{- range .Data.Terms.ByCount }}
-    <a class="tile" href="{{ .Page.RelPermalink }}">
-      <span class="badge">{{ partial "icon.html" (partial "cat-icon.html" .Page) }}</span>
-      <span><b>{{ .Page.LinkTitle }}</b><span>{{ .Count }} {{ cond (eq .Count 1) "article" "articles" }}</span></span>
-    </a>
+  <div class="crafts">
+    {{- range $i, $t := .Data.Terms.ByCount }}
+    {{ partial "category-card.html" (dict "term" $t "lead" (eq $i 0) "eager" (lt $i 3)) }}
     {{- end }}
   </div>
   {{- else }}

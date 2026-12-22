@@ -1,0 +1,146 @@
+/* ── Verbindungen ────────────────────────────────────
+   Zwei Werkstücke greifen ineinander. Das Profil kommt aus der Kategorie (.j-wood, .j-laser, …),
+   --jd = Tiefe der Verbindung. .jp-up ist ein volles Rechteck, .jp-lo liegt um --jd darüber und
+   ist im Profil ausgeschnitten – so kann zwischen beiden nie ein Spalt durchscheinen. */
+:root { --r-lg: 10px; --r-md: 6px; --r-sm: 6px; --jd: 20px; }
+.jp-lo, .jp-line { --tw: calc(var(--jw) * var(--jd) / 20); --tx: center; }
+/* Teilung so strecken, dass am Rand kein angeschnittener Zinken steht (sonst: mittig) */
+@property --cw { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --uw { syntax: "<length>"; inherits: true; initial-value: 1px; }
+@supports (width: calc(1px * round(tan(atan2(1px, 1px)), 1))) {
+  .card, .a-piece, .sample-board { container-type: inline-size; }
+  .jp-lo, .jp-line {
+    --cw: 100cqi; --uw: calc(var(--jw) / var(--jn) * var(--jd) / 20);
+    --tw: calc(100% * var(--jn) / max(1, round(tan(atan2(var(--cw), var(--uw))), 1))); --tx: left;
+  }
+}
+.jp-lo {
+  position: relative; margin-top: calc(var(--jd) * -1);
+  clip-path: inset(1px 0 0); /* sonst bleibt die Oberkante als Haarlinie im Bild stehen */
+  -webkit-mask: var(--j-lo) var(--tx) top / var(--tw) var(--jd) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--jd) + 1px) no-repeat;
+  mask: var(--j-lo) var(--tx) top / var(--tw) var(--jd) no-repeat, linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--jd) + 1px) no-repeat;
+}
+/* Kontur der Verbindung: immer Terrakotta und gleich dick – die Kategorie zeigt nur die Form.
+   Die Linie ragt oben und unten um 1/10 der Tiefe hinaus (PAD in gen_joints.py). */
+.jp-line {
+  display: block; height: calc(var(--jd) * var(--jlh)); margin-top: calc(var(--jd) * -1.1); margin-bottom: calc(var(--jd) * (1.1 - var(--jlh)));
+  position: relative; z-index: 2; pointer-events: none; background: var(--orange);
+  -webkit-mask: var(--j-ln) var(--tx) top / var(--tw) 100% no-repeat;
+  mask: var(--j-ln) var(--tx) top / var(--tw) 100% no-repeat;
+}
+.jp-line + .jp-lo { margin-top: calc(var(--jd) * -1); }
+
+/* ── Karten: Bild oben, Text unten, dazwischen die Verbindung ── */
+.card { padding: 0; background: none; box-shadow: none; border-radius: 0; filter: drop-shadow(0 1px 1px rgb(36 28 20 / .10)) drop-shadow(0 8px 14px rgb(36 28 20 / .09)); transition: none; }
+.card:hover { box-shadow: none; transform: none; }
+.card .media { border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; }
+.card .media img, .card .media .ph { border-radius: 0; }
+.card .body { padding: calc(var(--jd) + 16px) 18px 18px; background: var(--surface); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.card.j-print .body { padding-top: calc(var(--jd) + 26px); }
+.card:hover :is(h2, h3) { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+/* Beim Zeigen hebt sich die Karte als ein Stück – die Verbindung bleibt geschlossen */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+  .card:hover { transform: translateY(-4px); }
+}
+.card.featured { --jd: 32px; display: flex; padding: 0; }
+.card.featured .media img { height: auto; aspect-ratio: 21 / 9; object-position: 50% 30%; }
+.card.featured .body { display: grid; grid-template-columns: 1.25fr 1fr; gap: .8rem clamp(24px, 4vw, 56px); padding: calc(var(--jd) + 26px) 34px 32px; align-items: start; }
+.card.featured .body > :is(h2, h3) { grid-row: 1 / span 3; }
+.card.featured .body > .meta { margin: 0; padding: 0; }
+.card.featured .btn { justify-self: start; }
+@media (max-width: 900px) {
+  .card.featured { --jd: 24px; padding: 0; }
+  .card.featured .media img { aspect-ratio: 16 / 10; }
+  .card.featured .body { display: flex; padding: calc(var(--jd) + 16px) 18px 20px; }
+}
+
+/* ── Startseite: Lösung und Problem greifen ineinander ── */
+@media (min-width: 901px) { .hero { grid-template-columns: 1.12fr 1fr; gap: clamp(24px, 4vw, 56px); } }
+.motto { --jd: 34px; margin: 0; filter: drop-shadow(0 1px 1px rgb(36 28 20 / .14)) drop-shadow(0 12px 20px rgb(36 28 20 / .12)); }
+.motto .board { font-size: clamp(2rem, 4.25vw, 3.4rem); white-space: nowrap; line-height: 1; letter-spacing: -.045em; font-weight: 780; }
+.motto .board { display: block; padding: .55em .5em; }
+.motto .b-up, .motto .b-lo { position: relative; }
+.motto .b-up { z-index: 1; padding-bottom: .38em; background: var(--orange-fill); color: var(--on-orange); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.motto .b-lo { padding-top: calc(.38em + var(--jd)); background: var(--surface); color: var(--ink); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+/* Zinken des oberen Bretts, fünf Gewerke nebeneinander; sie liegen auf dem unteren Brett */
+.motto .teeth { position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: var(--jd); display: grid; grid-template-columns: repeat(5, 1fr); }
+.motto .teeth i {
+  --tile: calc(100% * var(--jn) / var(--k)) var(--jd); margin-right: -1px; background: var(--orange-fill);
+  -webkit-mask: var(--j-up) left top / var(--tile) no-repeat; mask: var(--j-up) left top / var(--tile) no-repeat;
+}
+/* --k = Teilungen je Gewerk */
+.motto .j-wood, .motto .j-print { --k: 2; }
+.motto .j-laser { --k: 4; }
+.motto .j-hardware { --k: 3; }
+.motto .j-computer { --k: 1; }
+.motto .teeth i:last-child { margin-right: 0; }
+/* Einmal beim Laden: Das obere Teil wird von vorn aufgesetzt – so fügt man Schwalbenschwänze */
+@keyframes seat { from { transform: translateY(-10px) scale(1.035); } to { transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .motto .b-up { animation: seat .7s cubic-bezier(.3, 0, .15, 1) .15s both; }
+}
+@media (max-width: 900px) { .motto { --jd: 28px; } .motto .board { font-size: min(8.8vw, 3.4rem); } }
+@media (max-width: 760px) { .motto .j-wood { --k: 1; } }
+
+/* Chips: kleines Musterstück der Verbindung statt Icon */
+.chip { border-radius: 8px; }
+.chips.by-craft { margin-bottom: 24px; }
+.hero .intro { margin-bottom: 0; }
+.more { margin: 36px 0 0; text-align: center; }
+.chip .sample { --jd: 11px; position: relative; display: block; width: 34px; height: 28px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--mute) 26%, var(--surface)); }
+.chip .sample::before { content: ""; position: absolute; inset: 0 0 auto; height: 20px; background: var(--orange-fill);
+  -webkit-mask: var(--j-up) center bottom / calc(var(--jw) * var(--jd) / 20) var(--jd) no-repeat, linear-gradient(#000 0 0) top / 100% calc(100% - var(--jd) + 1px) no-repeat;
+  mask: var(--j-up) center bottom / calc(var(--jw) * var(--jd) / 20) var(--jd) no-repeat, linear-gradient(#000 0 0) top / 100% calc(100% - var(--jd) + 1px) no-repeat; }
+
+/* ── Artikel: dieselbe Karte, nur groß ───────────────── */
+.a-piece, .sample-board { display: flex; flex-direction: column; } /* flex: sonst fallen die negativen Abstände der Naht zusammen */
+.a-piece { --jd: 36px; max-width: 1080px; margin: 0 auto; filter: drop-shadow(0 1px 1px rgb(36 28 20 / .10)) drop-shadow(0 14px 24px rgb(36 28 20 / .11)); }
+.article:has(.a-piece) { padding-top: clamp(24px, 4vw, 44px); }
+.a-piece .a-hero { max-width: none; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: var(--r-lg) var(--r-lg) 0 0; overflow: hidden; }
+.a-piece .a-hero img { border-radius: 0; aspect-ratio: 5 / 2; object-fit: cover; }
+.a-piece .a-head { max-width: none; margin-inline: 0; text-align: left; background: var(--surface); padding: calc(var(--jd) + 30px) clamp(18px, 4vw, 48px) clamp(24px, 3vw, 36px); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.a-piece.loose .a-head { margin-top: 0; }
+.a-piece.loose .jp-line { margin-top: calc(var(--jd) * -.1); margin-bottom: calc(var(--jd) * (.1 - var(--jlh))); }
+.a-piece .a-head h1 { margin: .2rem 0 .8rem; font-size: clamp(2rem, 4.6vw, 3.4rem); }
+.a-piece .a-head .lead { margin-inline: 0; margin-bottom: 1rem; }
+.a-piece .a-head .meta, .a-piece .a-cats { justify-content: flex-start; }
+.a-cat { padding: 0; background: none; box-shadow: none; color: var(--orange-ink); font-weight: 600; }
+.a-piece + .a-body { margin-top: clamp(32px, 5vw, 56px); }
+@media (max-width: 760px) { .a-piece { --jd: 24px; } .a-piece .a-hero img { aspect-ratio: 16 / 10; } .a-piece .a-head { padding-top: calc(var(--jd) + 18px); } }
+
+/* ── Kategorieseite: zwei Bretter, verbunden mit dem Profil der Kategorie ── */
+.sample-board { --jd: 36px; margin-top: clamp(24px, 4vw, 44px); filter: drop-shadow(0 6px 12px rgb(36 28 20 / .10)); }
+.sample-board .jp-up { height: 68px; background: var(--orange-fill); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.sample-board .page-head { padding: calc(var(--jd) + 26px) clamp(18px, 3vw, 34px) 28px; background: var(--surface); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.sample-board + .grid { margin-top: 32px; }
+.site-header .bar { border-radius: 12px; }
+.tbtn, .btn, .pager a, .badge, .site-nav a { border-radius: 8px; }
+
+/* ── Kategorienübersicht: was in jeder Kategorie steckt ──
+   Die erste (größte) Kategorie ist doppelt breit, so gehen fünf Karten in zwei und drei Spalten auf. */
+.crafts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.craft { display: flex; flex-direction: column; }
+.craft.lead { grid-column: span 2; }
+.craft .media { display: block; }
+.craft .media :is(img, .ph) { display: block; width: 100%; height: clamp(180px, 18vw, 224px); aspect-ratio: auto; object-fit: cover; }
+.craft .media .ph { display: grid; }
+.craft-head { display: flex; align-items: center; gap: .8rem; }
+.craft-head .badge { flex: none; color: var(--on-orange); }
+.craft-head .n { margin-left: auto; color: var(--mute); font-size: .9rem; white-space: nowrap; }
+.craft ul { list-style: none; margin: .7rem 0 0; padding: 0; }
+.craft.lead ul { columns: 2; column-gap: 32px; }
+.craft li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .4rem 0; break-inside: avoid; line-height: 1.35; }
+.craft li time { color: var(--mute); font-size: .85rem; }
+.craft a { color: var(--ink); text-decoration: none; }
+.craft a.all { color: var(--orange-ink); font-weight: 600; }
+.craft li a:hover { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.card.craft:hover h2 { text-decoration: none; }
+.craft h2 a:hover, .craft .media:hover ~ .body h2 a { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+@media (max-width: 900px) { .crafts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) {
+  .crafts { grid-template-columns: 1fr; }
+  .craft.lead { grid-column: auto; }
+  .craft.lead ul { columns: auto; }
+  .craft li { padding: .55rem 0; }
+}

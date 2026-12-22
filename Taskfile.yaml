@@ -88,6 +88,12 @@ tasks:
       - hugo new content post/{{.YEAR}}/{{.NAME}}/index.md
       - mkdir -p content/post/{{.YEAR}}/{{.NAME}}/img
 
+  # ── Design ───────────────────────────────────────────────────
+
+  joints:
+    desc: Erzeugt die Verbindungsprofile der Kategorien (assets/css/25-joint-shapes.css)
+    cmd: python3 assets/joints/gen_joints.py assets/css/25-joint-shapes.css
+
   # ── Checks ───────────────────────────────────────────────────
 
   check:

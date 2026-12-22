@@ -29,6 +29,7 @@ layouts/             Eigenes Theme (Templates, _partials, _shortcodes, _markup-H
 assets/css/          Vanilla-CSS, wird in Namensreihenfolge gebündelt (00-tokens … 90-syntax)
 assets/js/           Vanilla-JS (ES-Module), gebündelt über Hugos js.Build
 assets/icons/        Linien-Icons im Stil des Logos (+ Social-Brands)
+assets/joints/       Skript für die Verbindungen (Schnittkanten) der Kategorien
 assets/logo/         Original-Logo als SVG (currentColor → Hell/Dunkel)
 assets/fonts/        Selbst gehostete Schriften (Onest, JetBrains Mono)
 data/consent.yaml    Externe Dienste, die Zustimmung brauchen
@@ -44,5 +45,5 @@ static/              Unverarbeitete Dateien (Favicons, Videos)
 
 - **Bilder** im Page Bundle werden automatisch als WebP in mehreren Größen ausgeliefert. Ein einzelnes Bild in einem Absatz wird zur Figur (Bildunterschrift = Titel, sonst Alt-Text), mehrere Bilder in einem Absatz stehen nebeneinander.
 - **Serien:** `series: ["Name"]` im Front Matter verknüpft Artikel (Teil X von Y, Serien-Box).
-- **Kategorie-Icons** werden in `params.categoryIcons` zugeordnet.
+- **Kategorie-Icons** werden in `params.categoryIcons` zugeordnet. Der Icon-Name bestimmt auch die **Verbindung** (Schnittkante) auf Karten und Artikeln; ohne eigenes Profil bleibt es bei einer geraden Linie (`folder`). Neue Profile kommen in `assets/joints/gen_joints.py`, danach `task joints`.
 - **Shortcodes:** `video`, `rawhtml`, `embed` (iframe erst nach Zustimmung, z. B. itch.io).

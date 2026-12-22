@@ -32,7 +32,6 @@
 }
 .card .media .ph { display: grid; place-items: center; color: color-mix(in srgb, var(--mute) 45%, transparent); }
 .card .media .ph .icon { width: 30%; height: 30%; stroke-width: 1; }
-.card .media .badge { position: absolute; left: 14px; bottom: 0; transform: translateY(50%); box-shadow: 0 0 0 5px var(--surface), var(--sh-1); }
 .card .part {
   position: absolute; right: 12px; top: 12px; padding: .2rem .6rem; border-radius: 8px;
   font-size: .8rem; font-weight: 600; color: var(--ink);
@@ -100,13 +99,6 @@
   .row img, .row .ph { width: 56px; height: 42px; }
   .row time { display: none; }
 }
-
-/* ── Kategorie-Kacheln ───────────────────────────── */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 18px; }
-.tile { display: flex; align-items: center; gap: 1rem; padding: 18px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-1); text-decoration: none; transition: box-shadow .25s; }
-.tile:hover { box-shadow: var(--sh-2); }
-.tile b { display: block; font-size: 1.15rem; }
-.tile span { color: var(--mute); font-size: .9rem; }
 
 /* ── Einfache Inhaltsseiten / 404 ───────────────── */
 .empty-state { text-align: center; padding-block: clamp(60px, 12vw, 140px); }

@@ -32,7 +32,7 @@ taxonomies:
 
 params:
   description: "Build notes from my workshop and my terminal: woodworking, 3D printing, laser cutting, Raspberry Pi hardware and small games."
-  motto: "Every solution requires a problem."
+  motto: ["Every solution", "requires a problem."]  # zwei Zeilen: oberes und unteres Brett auf der Startseite
   author: "pmoscode"
   since: 2019
   mainSections: ["post"]

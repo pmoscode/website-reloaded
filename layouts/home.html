@@ -4,13 +4,11 @@
 <div class="wrap">
   <section class="hero">
     <div>
-      <h1>{{ site.Params.motto }}</h1>
+      {{- /* Motto auf zwei Brettern, die mit den Verbindungen aller Gewerke ineinandergreifen */}}
+      {{- $crafts := slice "wood" "laser" "print" "hardware" "computer" }}
+      <h1 class="motto"><span class="board b-up">{{ index site.Params.motto 0 }} <span class="teeth" aria-hidden="true">{{ range $crafts }}<i class="j-{{ . }}"></i>{{ end }}</span></span>
+        <span class="board b-lo">{{ index site.Params.motto 1 }}</span></h1>
       <p class="intro">{{ site.Params.description }}</p>
-      <ul class="chips" aria-label="Categories">
-        {{- range site.Taxonomies.categories.ByCount }}
-        <li><a class="chip" href="{{ .Page.RelPermalink }}"><span class="ic">{{ partial "icon.html" (partial "cat-icon.html" .Page) }}</span>{{ .Page.LinkTitle }}<span class="n">{{ .Count }}</span></a></li>
-        {{- end }}
-      </ul>
     </div>
     {{ partial "hero-stage.html" $latest }}
   </section>
@@ -20,11 +18,19 @@
   {{ partial "card.html" (dict "page" . "featured" true) }}
   {{- end }}
 
-  <div class="sec-head"><h2>More projects</h2><a href="{{ "page/archives/" | relURL }}">All articles by year</a></div>
+  <div class="sec-head"><h2>More projects</h2><a href="{{ "page/archives/" | relURL }}">All {{ len $posts }} articles</a></div>
+  <ul class="chips by-craft" aria-label="Categories">
+    {{- range site.Taxonomies.categories.ByCount }}
+    <li><a class="chip" href="{{ .Page.RelPermalink }}"><span class="sample j-{{ partial "cat-icon.html" .Page }}"></span>{{ .Page.LinkTitle }}<span class="n">{{ .Count }}</span></a></li>
+    {{- end }}
+  </ul>
   <div class="grid">
     {{- range first site.Params.homeLatest (after 1 $posts) }}
       {{ partial "card.html" (dict "page" .) }}
     {{- end }}
   </div>
+  {{- if gt (len $posts) (add site.Params.homeLatest 1) }}
+  <p class="more"><a class="btn" href="{{ "page/archives/" | relURL }}">All {{ len $posts }} articles</a></p>
+  {{- end }}
 </div>
 {{ end }}
