@@ -1,18 +1,22 @@
+{{- /* Aufruf: partial "seo.html" (dict "page" . "pag" $pag) */ -}}
 {{- $p := .page -}}
-{{- $desc := "" -}}
-{{- with $p.Description }}{{ $desc = . }}{{ else }}{{ if $p.IsPage }}{{ $desc = $p.Summary | plainify | htmlUnescape | truncate 160 }}{{ else }}{{ $desc = site.Params.description }}{{ end }}{{ end -}}
+{{- $desc := partial "description.html" $p -}}
+{{- /* Folgeseiten (/page/2/ …) zeigen auf sich selbst, nicht auf Seite 1 */ -}}
+{{- $url := $p.Permalink -}}
+{{- with .pag }}{{ if gt .PageNumber 1 }}{{ $url = .URL | absURL }}{{ end }}{{ end -}}
 <meta name="description" content="{{ $desc }}">
 <meta name="author" content="{{ site.Params.author }}">
-<link rel="canonical" href="{{ $p.Permalink }}">
+<link rel="canonical" href="{{ $url }}">
 
 {{- $img := "" -}}
 {{- if $p.IsPage }}{{ with partial "post-image.html" $p }}{{ if not (in (slice "gif" "svg+xml") .MediaType.SubType) }}{{ $img = .Fill "1200x630 jpg smart q80" }}{{ else }}{{ $img = . }}{{ end }}{{ end }}{{ end -}}
-{{- if not $img }}{{ with resources.Get "img/og-logo.png" }}{{ $img = .Resize "630x630 jpg #BF6B4E" }}{{ end }}{{ end }}
+{{- $logo := "" }}{{ with resources.Get "img/og-logo.png" }}{{ $logo = .Resize "630x630 jpg #BF6B4E" }}{{ end -}}
+{{- $img = $img | default $logo }}
 
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:title" content="{{ $p.Title | default site.Title }}">
 <meta property="og:description" content="{{ $desc }}">
-<meta property="og:url" content="{{ $p.Permalink }}">
+<meta property="og:url" content="{{ $url }}">
 <meta property="og:locale" content="en_US">
 {{- if and $p.IsPage (eq $p.Section "post") }}
 <meta property="og:type" content="article">
@@ -28,3 +32,4 @@
 <meta property="og:image:height" content="{{ .Height }}">
 <meta name="twitter:card" content="{{ if gt .Width .Height }}summary_large_image{{ else }}summary{{ end }}">
 {{- end }}
+{{ partial "schema.html" (dict "page" $p "desc" $desc "img" $img "logo" $logo) }}

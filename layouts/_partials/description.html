@@ -1,0 +1,20 @@
+{{- /*
+  Meta-Description: Front Matter, sonst je nach Seitentyp erzeugt (Textanfang, Artikel eines
+  Themas, vorhandene Begriffe) – damit Übersichtsseiten nicht alle denselben Text haben.
+*/ -}}
+{{- $desc := .Description -}}
+{{- if not $desc -}}
+  {{- if .IsPage -}}
+    {{- $desc = .Summary | plainify | htmlUnescape -}}
+  {{- else if eq .Kind "term" -}}
+    {{- $n := len .Pages -}}
+    {{- $pages := .Pages }}{{ $what := printf "about %s" .Title -}}
+    {{- if eq .Data.Plural "series" }}{{ $pages = .Pages.ByDate }}{{ $what = printf "in the series “%s”" .Title }}{{ end -}}
+    {{- $titles := slice }}{{ range first 4 $pages }}{{ $titles = $titles | append .Title }}{{ end -}}
+    {{- $desc = printf "%d %s %s: %s" $n (cond (eq $n 1) "article" "articles") $what (delimit $titles " · ") -}}
+  {{- else if eq .Kind "taxonomy" -}}
+    {{- $names := slice }}{{ range .Data.Terms.ByCount }}{{ $names = $names | append .Page.Title }}{{ end -}}
+    {{- $desc = printf "All %s on %s: %s" .Data.Plural site.Title (delimit $names ", ") -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($desc | default site.Params.description | strings.TrimSpace | truncate 160) -}}

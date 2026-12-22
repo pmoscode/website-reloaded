@@ -10,7 +10,7 @@
   <div class="media">
     {{- with partial "post-image.html" $p }}
       {{- if $featured }}
-        {{- partial "img.html" (dict "res" . "w" 960 "h" 600 "sizes" "(max-width: 900px) 100vw, 700px" "priority" true) }}
+        {{- partial "img.html" (dict "res" . "w" 960 "h" 600 "sizes" "(max-width: 900px) 100vw, 700px" "eager" true) }}
       {{- else }}
         {{- partial "img.html" (dict "res" . "w" 480 "h" 300 "sizes" "(max-width: 700px) 100vw, 400px" "eager" $.eager) }}
       {{- end }}

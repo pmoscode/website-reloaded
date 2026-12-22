@@ -1,4 +1,18 @@
-{{- /* Original-Logo als Inline-SVG (currentColor). Aufruf: partial "logo.html" "round" | "plain" */ -}}
-{{- $file := cond (eq . "plain") "logo/logo.svg" "logo/logo-round.svg" -}}
-<span class="logo">{{ (resources.Get $file).Content | strings.TrimSpace | safeHTML }}</span>
+{{- /*
+  Original-Logo als Inline-SVG (currentColor). Die Pfade (ca. 10 KB) stehen nur einmal pro Seite,
+  nämlich im Header; alle anderen Stellen verweisen per <use> auf #logo-mark.
+  Aufruf: partial "logo.html" "round" (Header, mit Pfaden) | "ref" (rund, Verweis) | "plain" (ohne Kreis, Verweis)
+*/ -}}
+<span class="logo">
+{{- if eq . "round" -}}
+  {{ (resources.Get "logo/logo-round.svg").Content | strings.TrimSpace | safeHTML }}
+{{- else if eq . "ref" -}}
+  <svg viewBox="0 0 1000 1000" fill="currentColor" aria-hidden="true"><circle cx="500" cy="500" r="472" fill="var(--logo-bg, none)" stroke="currentColor" stroke-width="36"/><use href="#logo-mark"/></svg>
+{{- else if eq . "plain" -}}
+  {{- /* Ausschnitt = 900×741 (Original) × 0.6, verschoben wie die Gruppe in logo-round.svg */ -}}
+  <svg viewBox="230 285.7 540 444.6" fill="currentColor" aria-hidden="true"><use href="#logo-mark"/></svg>
+{{- else -}}
+  {{- errorf "logo.html: unknown variant %q" . -}}
+{{- end -}}
+</span>
 {{- /**/ -}}

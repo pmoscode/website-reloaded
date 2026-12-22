@@ -1,11 +1,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{- $title := cond .IsHome (printf "%s – %s" site.Title site.Params.motto) (printf "%s · %s" .Title site.Title) }}
+{{- $pag := partial "paginator.html" . }}
+{{- with $pag }}{{ if gt .PageNumber 1 }}{{ $title = printf "%s – page %d · %s" $.Title .PageNumber site.Title }}{{ end }}{{ end }}
 <title>{{ $title }}</title>
 {{- if site.Params.noindex }}
 <meta name="robots" content="noindex, nofollow">
+{{- else if .Params.noindex }}
+<meta name="robots" content="noindex, follow">
 {{- end }}
-{{ partial "seo.html" (dict "page" . "title" $title) }}
+{{ partial "seo.html" (dict "page" . "pag" $pag) }}
 
 {{- /* Theme früh setzen, damit es kein Aufblitzen gibt (inkl. theme-color der Browserleiste) */}}
 <meta name="theme-color" content="#F3F1EE" media="(prefers-color-scheme: light)" data-scheme="light">

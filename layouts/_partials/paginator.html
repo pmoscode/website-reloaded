@@ -1,0 +1,14 @@
+{{- /*
+  Paginator der Listen- und Term-Seiten, sonst "". Hugo legt die Seitenmenge beim ersten Aufruf
+  fest – deshalb holen sich <head> (Canonical, Titel) und Template den Paginator beide von hier.
+  Serien laufen chronologisch, alles andere neueste zuerst.
+*/ -}}
+{{- $pag := "" -}}
+{{- if eq .Kind "section" -}}
+  {{- $pag = .Paginate .RegularPagesRecursive -}}
+{{- else if eq .Kind "term" -}}
+  {{- $pages := .Pages -}}
+  {{- if eq .Data.Plural "series" }}{{ $pages = .Pages.ByDate }}{{ end -}}
+  {{- $pag = .Paginate $pages -}}
+{{- end -}}
+{{- return $pag -}}

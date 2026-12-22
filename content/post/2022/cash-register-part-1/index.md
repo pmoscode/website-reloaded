@@ -5,7 +5,7 @@ author: "pmoscode"
 description: "First part of DIY cash register toy from actually real parts"
 tags: ["raspberry pi", "mod"]
 categories: ["hardware"]
-image: "img/intro.gif"
+image: "img/intro.png"
 series: ["DIY cash register toy"]
 ---
 

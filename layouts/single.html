@@ -3,8 +3,7 @@
 {{- $isPost := eq .Section "post" }}
 {{- $cats := .GetTerms "categories" }}
 {{- $img := partial "post-image.html" . }}
-{{- $showHero := false }}
-{{- with $img }}{{ if and $isPost (not (strings.Contains $.RawContent .Name)) }}{{ $showHero = true }}{{ end }}{{ end }}
+{{- $showHero := partial "has-hero.html" . }}
 {{- $toc := "" }}{{ if and (ne .Params.toc false) site.Params.toc $isPost }}{{ $toc = partial "toc.html" . }}{{ end }}
 {{- $series := partial "series.html" . }}
 

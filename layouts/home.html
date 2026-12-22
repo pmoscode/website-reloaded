@@ -22,8 +22,8 @@
 
   <div class="sec-head"><h2>More projects</h2><a href="{{ "page/archives/" | relURL }}">All articles by year</a></div>
   <div class="grid">
-    {{- range $i, $p := first site.Params.homeLatest (after 1 $posts) }}
-      {{ partial "card.html" (dict "page" $p "eager" (lt $i 3)) }}
+    {{- range first site.Params.homeLatest (after 1 $posts) }}
+      {{ partial "card.html" (dict "page" .) }}
     {{- end }}
   </div>
 </div>

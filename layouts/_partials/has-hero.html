@@ -1,0 +1,10 @@
+{{- /*
+  true, wenn der Artikel sein Titelbild oben als Hero zeigt.
+  Steht das Titelbild schon im Text, entfällt der Hero – dann ist das erste Bild im Text
+  das wichtigste und wird von render-image.html sofort geladen.
+*/ -}}
+{{- $has := false -}}
+{{- if eq .Section "post" -}}
+  {{- with partial "post-image.html" . }}{{ if not (strings.Contains $.RawContent .Name) }}{{ $has = true }}{{ end }}{{ end -}}
+{{- end -}}
+{{- return $has -}}

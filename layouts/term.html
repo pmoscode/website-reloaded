@@ -9,8 +9,7 @@
     <h1>{{ .Title }}</h1>
     <p>{{ len .Pages }} {{ cond (eq (len .Pages) 1) "article" "articles" }}{{ if eq .Data.Plural "series" }} in this series{{ end }}.</p>
   </header>
-  {{- $pages := .Pages }}{{ if eq .Data.Plural "series" }}{{ $pages = .Pages.ByDate }}{{ end }}
-  {{- $pag := .Paginate $pages }}
+  {{- $pag := partial "paginator.html" . }}
   <div class="grid">
     {{- range $i, $p := $pag.Pages }}{{ partial "card.html" (dict "page" $p "eager" (lt $i 3) "h" 2) }}{{ end }}
   </div>

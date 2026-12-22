@@ -1,0 +1,68 @@
+{{- /*
+  Strukturierte Daten (JSON-LD) für Suchmaschinen und KI-Dienste.
+  Startseite/About: WebSite + Person · Artikel: BlogPosting + Breadcrumbs · Terms: Breadcrumbs
+  dict: page, desc, img (Vorschaubild), logo
+*/ -}}
+{{- $p := .page -}}
+{{- $home := site.Home.Permalink -}}
+{{- $personId := printf "%s#person" $home -}}
+{{- $siteId := printf "%s#website" $home -}}
+{{- $graph := slice -}}
+
+{{- $isPost := and $p.IsPage (eq $p.Section "post") -}}
+{{- $about := site.GetPage "/page/about" -}}
+{{- if or $p.IsHome $isPost (eq $p $about) -}}
+  {{- $same := slice }}{{ range site.Params.social }}{{ $same = $same | append .url }}{{ end -}}
+  {{- $person := dict "@type" "Person" "@id" $personId "name" site.Params.author "url" $about.Permalink "sameAs" $same -}}
+  {{- with .logo }}{{ $person = merge $person (dict "image" .Permalink) }}{{ end -}}
+  {{- $site := dict "@type" "WebSite" "@id" $siteId "url" $home "name" site.Title "description" site.Params.description "inLanguage" site.Language.Locale "publisher" (dict "@id" $personId) -}}
+  {{- $graph = $graph | append $person $site -}}
+{{- end -}}
+
+{{- if $isPost -}}
+  {{- $post := dict
+      "@type" "BlogPosting"
+      "@id" (printf "%s#article" $p.Permalink)
+      "mainEntityOfPage" $p.Permalink
+      "url" $p.Permalink
+      "headline" $p.Title
+      "description" $.desc
+      "datePublished" ($p.Date.Format "2006-01-02T15:04:05Z07:00")
+      "dateModified" ($p.Lastmod.Format "2006-01-02T15:04:05Z07:00")
+      "inLanguage" site.Language.Locale
+      "wordCount" $p.WordCount
+      "author" (dict "@id" $personId)
+      "publisher" (dict "@id" $personId) -}}
+  {{- with .img }}{{ $post = merge $post (dict "image" (dict "@type" "ImageObject" "url" .Permalink "width" .Width "height" .Height)) }}{{ end -}}
+  {{- $cats := slice }}{{ range $p.GetTerms "categories" }}{{ $cats = $cats | append .LinkTitle }}{{ end -}}
+  {{- with $cats }}{{ $post = merge $post (dict "articleSection" .) }}{{ end -}}
+  {{- $tags := slice }}{{ range $p.GetTerms "tags" }}{{ $tags = $tags | append .LinkTitle }}{{ end -}}
+  {{- with $tags }}{{ $post = merge $post (dict "keywords" .) }}{{ end -}}
+  {{- $part := slice (dict "@id" $siteId) -}}
+  {{- with partial "series.html" $p }}{{ if gt .total 1 -}}
+    {{- $part = $part | append (dict "@type" "CreativeWorkSeries" "name" .term.LinkTitle "url" .term.Permalink) -}}
+    {{- $post = merge $post (dict "position" .index) -}}
+  {{- end }}{{ end -}}
+  {{- $post = merge $post (dict "isPartOf" $part) -}}
+  {{- $graph = $graph | append $post -}}
+{{- end -}}
+
+{{- /* Breadcrumbs: Home → Kategorie → Artikel bzw. Home → Categories → Begriff */ -}}
+{{- $trail := slice -}}
+{{- if $isPost -}}
+  {{- with $p.GetTerms "categories" }}{{ $trail = $trail | append (index . 0) }}{{ end -}}
+  {{- $trail = $trail | append $p -}}
+{{- else if eq $p.Kind "term" -}}
+  {{- $trail = slice $p.Parent $p -}}
+{{- end -}}
+{{- with $trail -}}
+  {{- $items := slice (dict "@type" "ListItem" "position" 1 "name" site.Title "item" $home) -}}
+  {{- range $i, $c := . -}}
+    {{- $items = $items | append (dict "@type" "ListItem" "position" (add $i 2) "name" $c.LinkTitle "item" $c.Permalink) -}}
+  {{- end -}}
+  {{- $graph = $graph | append (dict "@type" "BreadcrumbList" "itemListElement" $items) -}}
+{{- end -}}
+
+{{- with $graph -}}
+<script type="application/ld+json">{{ dict "@context" "https://schema.org" "@graph" . | jsonify | safeJS }}</script>
+{{- end -}}
