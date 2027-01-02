@@ -95,6 +95,9 @@ jobs:
       REMOTE_HOST: ${{ vars.REMOTE_HOST }}  # nicht pmoscode.dev: davor sitzt Cloudflare, das kein SSH durchlässt
       REMOTE_USER: ${{ vars.REMOTE_USER }}
       REMOTE_PATH: ${{ vars.REMOTE_PATH }}  # absoluter Pfad; --delete räumt dort alles weg, was nicht zum Build gehört
+      # Öffentlicher Host-Key des Servers. Bewusst kein ssh-keyscan: Das öffnet mehrere Verbindungen,
+      # und ufw (LIMIT auf Port 22) lehnt danach den rsync ab. Nach einem Server-Umzug hier anpassen.
+      REMOTE_HOST_KEY: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPzPkGuqjUYpMkjnZ0e5wZ0i6/xUM2Q7HRn7eo7bkaS9
     steps:
       # Ein leerer Pfad wäre das Home-Verzeichnis – das würde --delete leeren
       - name: Check target
@@ -115,7 +118,7 @@ jobs:
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H "$REMOTE_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          printf '%s %s\n' "$REMOTE_HOST" "$REMOTE_HOST_KEY" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
       # Nur echte Änderungen: --checksum vergleicht den Inhalt, denn nach jedem Build sind alle
@@ -124,5 +127,5 @@ jobs:
       - name: Rsync to remote
         run: |
           rsync -rlpz --checksum --delete --human-readable --itemize-changes --stats \
-            -e "ssh -i ~/.ssh/deploy_key" \
+            -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes" \
             ./public/ "${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_PATH}"
